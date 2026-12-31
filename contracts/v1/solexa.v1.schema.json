@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solexa.local/contracts/v1/solexa.v1.schema.json",
+  "title": "SOLEXA Canonical Domain Contracts v1",
+  "type": "object",
+  "$defs": {
+    "LifecycleStage": {
+      "type": "string",
+      "enum": [
+        "CREATED",
+        "PLANNING",
+        "DISCOVERY",
+        "ACQUISITION",
+        "EXTRACTION",
+        "ANALYSIS",
+        "VERIFICATION",
+        "ADVERSARIAL_REVIEW",
+        "SYNTHESIS",
+        "COMPLETED",
+        "PAUSED",
+        "NEEDS_HUMAN_REVIEW",
+        "CANCELLED",
+        "FAILED",
+        "ARCHIVED"
+      ]
+    },
+    "EpistemicCategory": {
+      "type": "string",
+      "enum": [
+        "verified_fact",
+        "supported_claim",
+        "unverified_claim",
+        "hypothesis",
+        "assumption",
+        "contradiction",
+        "unknown"
+      ]
+    },
+    "ExecutionMode": {
+      "type": "string",
+      "enum": [
+        "unexecuted",
+        "live_provider",
+        "offline_deterministic",
+        "deterministic_fixture",
+        "preview_sandbox"
+      ]
+    },
+    "ProviderAvailability": {
+      "type": "string",
+      "enum": [
+        "configured",
+        "available",
+        "executing",
+        "unavailable",
+        "unconfigured"
+      ]
+    },
+    "SourceProvenance": {
+      "type": "object",
+      "required": ["id", "title", "originType", "locator", "contentSha256", "retrievedAt", "policyStatus"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "investigationId": { "type": "string" },
+        "title": { "type": "string" },
+        "originType": { "type": "string", "enum": ["local_file", "web_http", "structured_dataset", "field_pin", "seed_fixture"] },
+        "locator": { "type": "string" },
+        "publisher": { "type": "string" },
+        "domain": { "type": "string" },
+        "contentSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "excerpt": { "type": "string" },
+        "byteSize": { "type": "integer", "minimum": 0 },
+        "trustScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "policyStatus": { "type": "string", "enum": ["allow", "flag", "block"] },
+        "retrievedAt": { "type": "string" },
+        "untrustedIsolated": { "type": "boolean" }
+      }
+    },
+    "ReasoningRecord": {
+      "type": "object",
+      "required": ["id", "investigationId", "stage", "category", "statement", "confidenceScore", "evidenceSourceIds", "createdAt"],
+      "properties": {
+        "id": { "type": "string" },
+        "investigationId": { "type": "string" },
+        "stage": { "$ref": "#/$defs/LifecycleStage" },
+        "category": { "$ref": "#/$defs/EpistemicCategory" },
+        "statement": { "type": "string" },
+        "rationale": { "type": "string" },
+        "confidenceScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "uncertaintyNote": { "type": "string" },
+        "evidenceSourceIds": { "type": "array", "items": { "type": "string" } },
+        "dependsOnIds": { "type": "array", "items": { "type": "string" } },
+        "executionMode": { "$ref": "#/$defs/ExecutionMode" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "AdversarialReview": {
+      "type": "object",
+      "required": ["investigationId", "executionMode", "consensusPct", "verdicts", "debates", "reviewedAt"],
+      "properties": {
+        "investigationId": { "type": "string" },
+        "executionMode": { "$ref": "#/$defs/ExecutionMode" },
+        "consensusPct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "verdicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instanceId", "providerName", "role", "verdict", "confidencePct", "rationale"],
+            "properties": {
+              "instanceId": { "type": "string" },
+              "providerName": { "type": "string" },
+              "role": { "type": "string", "enum": ["prosecutor", "defender", "arbiter", "analyst"] },
+              "verdict": { "type": "string", "enum": ["verified", "cautious", "disputed"] },
+              "confidencePct": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "rationale": { "type": "string" }
+            }
+          }
+        },
+        "debates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["findingId", "findingTitle", "prosecutorChallenge", "defenderRebuttal", "ruling", "reviewerConfidencePct"],
+            "properties": {
+              "findingId": { "type": "string" },
+              "findingTitle": { "type": "string" },
+              "prosecutorChallenge": { "type": "string" },
+              "defenderRebuttal": { "type": "string" },
+              "unsupportedAssumptions": { "type": "array", "items": { "type": "string" } },
+              "alternativeInterpretation": { "type": "string" },
+              "ruling": { "type": "string", "enum": ["upheld", "downgraded", "rejected"] },
+              "reviewerConfidencePct": { "type": "integer", "minimum": 0, "maximum": 100 }
+            }
+          }
+        },
+        "reviewedAt": { "type": "string" }
+      }
+    },
+    "ExtensionManifest": {
+      "type": "object",
+      "required": ["schemaVersion", "id", "name", "version", "kind", "entrypoint", "capabilities"],
+      "properties": {
+        "schemaVersion": { "const": "solexa-ext-v1" },
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "kind": { "type": "string", "enum": ["custom_researcher", "plugin", "skill", "mcp"] },
+        "entrypoint": { "type": "string" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["read_workspace", "network_http_policy_gated", "emit_findings", "process_structured_data", "elevated_subprocess"]
+          }
+        },
+        "allowedDomains": { "type": "array", "items": { "type": "string" } },
+        "timeoutMs": { "type": "integer", "minimum": 500, "maximum": 120000 },
+        "dependencies": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ExecutionJob": {
+      "type": "object",
+      "required": ["id", "investigationId", "stage", "priority", "status", "attempts", "createdAt"],
+      "properties": {
+        "id": { "type": "string" },
+        "investigationId": { "type": "string" },
+        "stage": { "$ref": "#/$defs/LifecycleStage" },
+        "priority": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "status": { "type": "string", "enum": ["queued", "running", "completed", "failed", "cancelled"] },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "maxRetries": { "type": "integer", "minimum": 0 },
+        "errorMessage": { "type": ["string", "null"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "EvaluationRun": {
+      "type": "object",
+      "required": ["id", "suiteName", "casesTotal", "casesPassed", "precisionPct", "recallPct", "avgLatencyMs", "regressionDetected", "executedAt"],
+      "properties": {
+        "id": { "type": "string" },
+        "suiteName": { "type": "string" },
+        "baselineRunId": { "type": ["string", "null"] },
+        "casesTotal": { "type": "integer", "minimum": 0 },
+        "casesPassed": { "type": "integer", "minimum": 0 },
+        "precisionPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "recallPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "avgLatencyMs": { "type": "number", "minimum": 0 },
+        "regressionDetected": { "type": "boolean" },
+        "executedAt": { "type": "string" }
+      }
+    },
+    "ProofBundleV1": {
+      "type": "object",
+      "required": ["format", "hashAlgorithm", "investigationId", "investigationName", "stage", "lifecycleStage", "divergenceScore", "generatedAt", "merkleRoot", "payload"],
+      "properties": {
+        "format": { "const": "solexa-proof-v1" },
+        "hashAlgorithm": { "const": "sha256" },
+        "investigationId": { "type": "string" },
+        "investigationName": { "type": "string" },
+        "stage": { "type": "integer", "minimum": 0 },
+        "lifecycleStage": { "$ref": "#/$defs/LifecycleStage" },
+        "divergenceScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "generatedAt": { "type": "string" },
+        "merkleRoot": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "payload": {
+          "type": "object",
+          "required": ["nodeDigests", "consensusPoints", "blindSpots", "policySnapshot"],
+          "properties": {
+            "nodeDigests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["nodeId", "code", "digest"],
+                "properties": {
+                  "nodeId": { "type": "string" },
+                  "code": { "type": "string" },
+                  "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+                }
+              }
+            },
+            "consensusPoints": { "type": "array", "items": { "type": "string" } },
+            "blindSpots": { "type": "array", "items": { "type": "string" } },
+            "policySnapshot": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "action", "enabled"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "action": { "type": "string" },
+                  "enabled": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SyncBundleV1": {
+      "type": "object",
+      "required": ["format", "exportedAt", "sourcePlatform", "bundleSha256", "investigations", "sources", "policyRules", "fieldPins"],
+      "properties": {
+        "format": { "const": "solexa-sync-v1" },
+        "exportedAt": { "type": "string" },
+        "sourcePlatform": { "type": "string", "enum": ["desktop_rust", "mobile_flutter", "web_preview"] },
+        "bundleSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "investigations": { "type": "array" },
+        "sources": { "type": "array" },
+        "policyRules": { "type": "array" },
+        "fieldPins": { "type": "array" }
+      }
+    }
+  }
+}
