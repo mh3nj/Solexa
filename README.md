@@ -1,5 +1,7 @@
 # SOLEXA Web App
 
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
+
 SOLEXA is a local-first investigation tool. It starts empty. Nothing is shown until you create an investigation and add your own evidence sources.
 
 The same React UI runs in two places:
@@ -34,3 +36,7 @@ Analysis is deterministic:
 4. Contradictions are flagged when two sources report different numbers or opposite polarity.
 
 No LLM is called. Optional local models (for example Ollama) can be added later for extra review, but they are not required.
+
+## License
+
+Licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE).

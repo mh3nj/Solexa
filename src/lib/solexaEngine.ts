@@ -375,7 +375,7 @@ export function createInvestigationRecord(input: {
 }): Investigation {
   const cleanName = input.name.trim() || "Untitled Investigation";
   const cleanObjective = input.objective.trim();
-  const id = `inv-${Date.now()}`;
+  const id = `inv-${Date.now()}-${investigationIdSequence++}`;
   return {
     id,
     name: cleanName,
@@ -429,6 +429,8 @@ export function createInvestigationRecord(input: {
     conclusion: "Not yet executed: zero attributed sources processed.",
   };
 }
+
+let investigationIdSequence = 0;
 
 export function ingestBrowserLocalDocument(
   investigationId: string,
