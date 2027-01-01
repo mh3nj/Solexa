@@ -37,10 +37,9 @@ export default defineConfig(() => {
       dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(__dirname, '.'),
-        // SOLEXA desktop Rust shell lives in its own project folder.
         '@solexa/desktop': path.resolve(
           __dirname,
-          '../../CoddedProgramsProjects/Rust/Solexa2026aug28/Solexa2026dec17 v2/frontend/tauriBridge.ts'
+          'src/lib/desktopBridge.ts'
         ),
       },
     },
