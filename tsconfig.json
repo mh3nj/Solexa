@@ -22,7 +22,7 @@
         "./*"
       ],
       "@solexa/desktop": [
-        "../../CoddedProgramsProjects/Rust/Solexa2026aug28/Solexa2026dec17 v2/frontend/tauriBridge.ts"
+        "./src/lib/desktopBridge.ts"
       ]
     },
     "allowImportingTsExtensions": true,

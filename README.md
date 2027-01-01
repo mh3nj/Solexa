@@ -20,6 +20,7 @@ Other commands:
 
 ```bash
 bun run lint    # TypeScript check
+bun run test    # Unit and contract tests
 bun run build   # Production build into dist/
 ```
 
