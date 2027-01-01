@@ -38,7 +38,11 @@ jobs:
       - name: Package web app
         env:
           TAG: ${{ steps.latest-tag.outputs.tag }}
-        run: tar -czf "SOLEXA-Web-${TAG}.tar.gz" -C dist .
+        run: |
+          mkdir -p release-package
+          cp -R dist/. release-package/
+          cp LICENSE release-package/LICENSE
+          tar -czf "SOLEXA-Web-${TAG}.tar.gz" -C release-package .
 
       - name: Publish GitHub release
         env:
@@ -46,7 +50,19 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
           TAG: ${{ steps.latest-tag.outputs.tag }}
         run: |
-          gh release create "$TAG" "SOLEXA-Web-${TAG}.tar.gz" \
-            --verify-tag \
-            --title "SOLEXA Web ${TAG}" \
-            --notes "Production web app build from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged. Extract the archive and serve its contents from a static web server."
+          NOTES="Production web app build from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged. Extract the archive and serve its contents from a static web server."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "SOLEXA-Web-${TAG}.tar.gz" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "SOLEXA Web ${TAG}" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" "SOLEXA-Web-${TAG}.tar.gz" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "SOLEXA Web ${TAG}" \
+              --notes "$NOTES"
+          fi
