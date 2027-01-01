@@ -49,4 +49,4 @@ jobs:
           gh release create "$TAG" "SOLEXA-Web-${TAG}.tar.gz" \
             --verify-tag \
             --title "SOLEXA Web ${TAG}" \
-            --notes "Production web app build from commit ${SOURCE_SHA}. The existing release tag ${TAG} is unchanged. Extract the archive and serve its contents from a static web server."
+            --notes "Production web app build from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged. Extract the archive and serve its contents from a static web server."

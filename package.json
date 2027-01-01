@@ -2,6 +2,7 @@
   "name": "solexa-web",
   "private": true,
   "version": "3.0.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "description": "SOLEXA local-first investigation workspace (browser and desktop frontend)",
   "type": "module",
   "scripts": {
