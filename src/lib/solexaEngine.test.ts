@@ -98,7 +98,15 @@ test("Investigation creation and status transitions update progress and stage st
     modelId: "deterministic-core",
     researchers: [],
   });
+  const secondInv = createInvestigationRecord({
+    name: "Second Investigation",
+    objective: "Verify distinct investigation IDs",
+    profile: "Deep Verification",
+    modelId: "deterministic-core",
+    researchers: [],
+  });
 
+  assert.notEqual(inv.id, secondInv.id);
   assert.equal(inv.status, "paused");
   assert.equal(inv.lifecycleStage, "CREATED");
   assert.equal(inv.executionMode, "unexecuted");
